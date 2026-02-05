@@ -275,7 +275,7 @@
                     </div>
                     
                     <button onclick="generate()">生成する</button>
-                    <button class="save-btn" id="saveBtn" onclick="saveAsJSON()" disabled>📥 JSONで保存</button>
+                    <button class="save-btn" id="saveBtn" onclick="saveAsTXT()" disabled>📥 TXTで保存</button>
                 </div>
             </div>
             
@@ -342,24 +342,29 @@
             document.getElementById('saveBtn').disabled = false;
         }
         
-        function saveAsJSON() {
+        function saveAsTXT() {
             if (generatedAccounts.length === 0) {
                 alert('保存するデータがありません。先に生成してください。');
                 return;
             }
             
-            // JSON形式でデータを整形
-            const jsonData = {
-                generated_date: new Date().toLocaleString('ja-JP'),
-                total_count: generatedAccounts.length,
-                accounts: generatedAccounts
-            };
+            // TXT形式でデータを整形
+            let txtContent = '==============================================\n';
+            txtContent += '  Roblox アカウント候補リスト\n';
+            txtContent += '==============================================\n';
+            txtContent += `生成日時: ${new Date().toLocaleString('ja-JP')}\n`;
+            txtContent += `合計: ${generatedAccounts.length}件\n`;
+            txtContent += '==============================================\n\n';
             
-            // JSONを文字列化（見やすくインデント）
-            const jsonString = JSON.stringify(jsonData, null, 2);
+            generatedAccounts.forEach(account => {
+                txtContent += `【アカウント #${account.id}】\n`;
+                txtContent += `ユーザー名: ${account.username}\n`;
+                txtContent += `パスワード: ${account.password}\n`;
+                txtContent += '----------------------------------------------\n';
+            });
             
             // Blobを作成
-            const blob = new Blob([jsonString], { type: 'application/json' });
+            const blob = new Blob([txtContent], { type: 'text/plain; charset=utf-8' });
             
             // ダウンロードリンクを作成
             const url = URL.createObjectURL(blob);
@@ -370,7 +375,7 @@
             const now = new Date();
             const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');
             const timeStr = now.toTimeString().slice(0, 8).replace(/:/g, '');
-            a.download = `roblox_accounts_${dateStr}_${timeStr}.json`;
+            a.download = `roblox_accounts_${dateStr}_${timeStr}.txt`;
             
             // ダウンロード実行
             document.body.appendChild(a);
