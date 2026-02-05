@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roblox アカウント候補ジェネレーター</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 30px;
+        }
+
+        .settings-panel {
+            flex: 0 0 300px;
+        }
+
+        .results-panel {
+            flex: 1;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        .settings {
+            margin-bottom: 30px;
+        }
+
+        .setting-item {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .list-item {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .list-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+        }
+
+        .list-item-header {
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-weight: bold;
+            margin: -20px -20px 15px -20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .credential-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .credential-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .credential-label {
+            width: 120px;
+            color: #555;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .credential-value {
+            flex: 1;
+            background: white;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            color: #333;
+            margin-right: 10px;
+            word-break: break-all;
+            border: 1px solid #e0e0e0;
+        }
+
+        .copy-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #5568d3;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .copy-btn.copied {
+            background: #10b981;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            margin-top: 15px;
+        }
+
+        .save-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            margin-top: 0;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .results-header h2 {
+            color: #333;
+            font-size: 20px;
+            margin: 0;
+        }
+
+        .results-count {
+            color: white;
+            background: #667eea;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .results-list {
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .results-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .results-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .results-list::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .results-list::-webkit-scrollbar-thumb:hover {
+            background: #5568d3;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .settings-panel {
+                flex: 1;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Roblox アカウント候補ジェネレーター</h1>
+        
+        <div class="main-content">
+            <div class="settings-panel">
+                <div class="settings">
+                    <div class="setting-item">
+                        <label for="count">生成する数:</label>
+                        <input type="number" id="count" value="5" min="1" max="50">
+                    </div>
+                    
+                    <div class="setting-item">
+                        <label for="usernameLength">ユーザー名の長さ:</label>
+                        <input type="number" id="usernameLength" value="8" min="3" max="20">
+                    </div>
+                    
+                    <div class="setting-item">
+                        <label for="passwordLength">パスワードの長さ:</label>
+                        <input type="number" id="passwordLength" value="12" min="8" max="30">
+                    </div>
+                    
+                    <button onclick="generate()">生成する</button>
+                    <button class="save-btn" id="saveBtn" onclick="saveAsJSON()" disabled>📥 JSONで保存</button>
+                </div>
+            </div>
+            
+            <div class="results-panel">
+                <div id="results" class="results hidden">
+                    <div class="results-header">
+                        <h2>生成結果</h2>
+                        <span class="results-count" id="resultsCount"></span>
+                    </div>
+                    <div id="resultsList" class="results-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let generatedAccounts = [];
+
+        function generate() {
+            const count = parseInt(document.getElementById('count').value);
+            const usernameLength = parseInt(document.getElementById('usernameLength').value);
+            const passwordLength = parseInt(document.getElementById('passwordLength').value);
+            
+            const resultsList = document.getElementById('resultsList');
+            resultsList.innerHTML = '';
+            generatedAccounts = [];
+            
+            // 複数のアカウント候補を生成
+            for (let i = 0; i < count; i++) {
+                const username = generateUsername(usernameLength);
+                const password = generatePassword(passwordLength);
+                
+                // 配列に保存
+                generatedAccounts.push({
+                    id: i + 1,
+                    username: username,
+                    password: password
+                });
+                
+                const listItem = document.createElement('div');
+                listItem.className = 'list-item';
+                listItem.innerHTML = `
+                    <div class="list-item-header">#${i + 1}</div>
+                    <div class="credential-row">
+                        <div class="credential-label">ユーザー名:</div>
+                        <div class="credential-value" id="username-${i}">${username}</div>
+                        <button class="copy-btn" onclick="copyText('username-${i}', this)">コピー</button>
+                    </div>
+                    <div class="credential-row">
+                        <div class="credential-label">パスワード:</div>
+                        <div class="credential-value" id="password-${i}">${password}</div>
+                        <button class="copy-btn" onclick="copyText('password-${i}', this)">コピー</button>
+                    </div>
+                `;
+                
+                resultsList.appendChild(listItem);
+            }
+            
+            // 結果数を表示
+            document.getElementById('resultsCount').textContent = `${count}件生成`;
+            document.getElementById('results').classList.remove('hidden');
+            
+            // 保存ボタンを有効化
+            document.getElementById('saveBtn').disabled = false;
+        }
+        
+        function saveAsJSON() {
+            if (generatedAccounts.length === 0) {
+                alert('保存するデータがありません。先に生成してください。');
+                return;
+            }
+            
+            // JSON形式でデータを整形
+            const jsonData = {
+                generated_date: new Date().toLocaleString('ja-JP'),
+                total_count: generatedAccounts.length,
+                accounts: generatedAccounts
+            };
+            
+            // JSONを文字列化（見やすくインデント）
+            const jsonString = JSON.stringify(jsonData, null, 2);
+            
+            // Blobを作成
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            
+            // ダウンロードリンクを作成
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            
+            // ファイル名に日時を含める
+            const now = new Date();
+            const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');
+            const timeStr = now.toTimeString().slice(0, 8).replace(/:/g, '');
+            a.download = `roblox_accounts_${dateStr}_${timeStr}.json`;
+            
+            // ダウンロード実行
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            // 成功メッセージ
+            const saveBtn = document.getElementById('saveBtn');
+            const originalText = saveBtn.textContent;
+            saveBtn.textContent = '✅ 保存完了!';
+            setTimeout(() => {
+                saveBtn.textContent = originalText;
+            }, 2000);
+        }
+        
+        function copyText(elementId, button) {
+            const element = document.getElementById(elementId);
+            const text = element.textContent;
+            
+            // クリップボードにコピー
+            navigator.clipboard.writeText(text).then(() => {
+                // ボタンの表示を変更
+                const originalText = button.textContent;
+                button.textContent = 'コピー完了!';
+                button.classList.add('copied');
+                
+                // 2秒後に元に戻す
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        }
+        
+        function generateUsername(length) {
+            const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = '';
+            
+            // 最初の文字は必ず英字にする（Robloxのルール）
+            const letters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            result += letters.charAt(Math.floor(Math.random() * letters.length));
+            
+            // 残りの文字を生成
+            for (let i = 1; i < length; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            
+            return result;
+        }
+        
+        function generatePassword(length) {
+            const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = '';
+            
+            for (let i = 0; i < length; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            
+            return result;
+        }
+    </script>
+</body>
+</html>
